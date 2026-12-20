@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Fix Store | المتجر الرسمي للشحن</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070709;
+            --bg-elevated: #0e0e12;
+            --bg-card: #121217;
+            --bg-card-hover: #18181f;
+            --orange-main: #ff6a00;
+            --orange-glow: #ff8c00;
+            --silver-text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(255, 106, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--silver-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(255, 106, 0, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 12% 85%, rgba(255, 106, 0, 0.05) 0%, transparent 35%);
+            padding-bottom: 85px;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background: rgba(7, 7, 9, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 13px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 11px;
+        }
+
+        .menu-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--silver-text);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:hover {
+            border-color: var(--border-accent);
+            color: var(--orange-glow);
+        }
+
+        .menu-btn svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(145deg, #1b1b22, #0d0d10);
+            border: 1px solid var(--border-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(255, 106, 0, 0.16);
+            flex-shrink: 0;
+        }
+
+        .brand-mark svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .logo-text {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            direction: ltr;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .logo-text span.general {
+            color: #ffffff;
+        }
+
+        .logo-text span.fix {
+            background: linear-gradient(135deg, #ff9900, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text span.store {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Side Drawer (Right) */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(5px);
+            z-index: 1050;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -310px;
+            width: 295px;
+            height: 100vh;
+            background: var(--bg-elevated);
+            border-left: 1px solid var(--border-subtle);
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .side-drawer.open {
+            right: 0;
+        }
+
+        .drawer-header {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .drawer-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--silver-text);
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px;
+        }
+
+        .drawer-close:hover {
+            color: #ffffff;
+        }
+
+        .drawer-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .drawer-item {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 11px 13px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+
+        .drawer-item:hover {
+            background: var(--bg-card);
+            color: var(--silver-text);
+        }
+
+        .drawer-item.active {
+            background: linear-gradient(135deg, rgba(255, 106, 0, 0.18), rgba(230, 81, 0, 0.12));
+            border-color: var(--border-accent);
+            color: var(--orange-glow);
+        }
+
+        .drawer-item span.badge {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 7px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            direction: ltr;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 720px;
+            width: 100%;
+            margin: 20px auto;
+            padding: 0 14px;
+            flex: 1;
+        }
+
+        /* Sections */
+        .game-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--silver-text);
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 15px;
+            background: linear-gradient(180deg, var(--orange-glow), var(--orange-main));
+            border-radius: 2px;
+        }
+
+        .section-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 2px 9px;
+            border-radius: 20px;
+        }
+
+        /* List Layout */
+        .prices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .price-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .price-row:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-accent);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .row-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--silver-text);
+            line-height: 1.4;
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .price-badge {
+            background: #09090c;
+            border: 1px solid rgba(255, 140, 0, 0.22);
+            color: var(--orange-glow);
+            font-size: 0.92rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 8px;
+            direction: ltr;
+            min-width: 86px;
+            text-align: center;
+        }
+
+        .order-btn {
+            background: rgba(255, 106, 0, 0.1);
+            border: 1px solid rgba(255, 106, 0, 0.45);
+            color: var(--orange-glow);
+            padding: 5px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .order-btn:hover {
+            background: linear-gradient(135deg, #ff7b00, #e65100);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        /* Status Alert */
+        #status-msg {
+            background: rgba(255, 106, 0, 0.08);
+            border: 1px solid var(--border-accent);
+            color: var(--silver-text);
+            padding: 9px 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-size: 0.82rem;
+            display: none;
+        }
+
+        /* ID Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1200;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-accent);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 380px;
+            padding: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle {
+            font-size: 0.83rem;
+            color: var(--orange-glow);
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .id-input {
+            width: 100%;
+            background: #09090c;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+            direction: ltr;
+            text-align: center;
+            transition: border-color 0.2s ease;
+        }
+
+        .id-input:focus {
+            border-color: var(--orange-main);
+        }
+
+        .modal-error {
+            color: #f87171;
+            font-size: 0.76rem;
+            margin-top: 6px;
+            min-height: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            background: linear-gradient(135deg, #ff7b00, #e65100);
+            border: none;
+            color: #ffffff;
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-confirm:hover {
+            opacity: 0.92;
+        }
+
+        .btn-cancel {
+            background: #09090c;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel:hover {
+            color: var(--silver-text);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            max-width: 720px;
+            width: 100%;
+            margin: 30px auto 0 auto;
+            padding: 14px 14px 0 14px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .footer-notice {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-width: 100%;
+        }
+
+        .footer-notice span {
+            color: var(--orange-glow);
+            font-weight: 700;
+        }
+
+        .footer-bottom {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 6px;
+        }
+
+        .copy-num-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--silver-text);
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-num-btn:hover {
+            border-color: var(--border-accent);
+            color: var(--orange-glow);
+        }
+
+        /* Floating WhatsApp Button */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #050507;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+            z-index: 999;
+            transition: all 0.25s ease;
+        }
+
+        .whatsapp-float:hover {
+            border-color: var(--orange-main);
+            color: var(--orange-glow);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 106, 0, 0.22);
+        }
+
+        .whatsapp-float svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        @media (max-width: 480px) {
+            .price-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 9px;
+            }
+            .row-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .price-badge {
+                flex: 1;
+            }
+            .order-btn {
+                padding: 5px 16px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-inner">
+            <button class="menu-btn" onclick="openDrawer()" aria-label="القائمة الجانبية">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="brand-container">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" fill="#ff7b00"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="general">General</span>
+                    <span class="fix">Fix</span>
+                    <span class="store">Store</span>
+                </div>
+            </div>
+            <div style="width: 40px;"></div>
+        </div>
+    </header>
+
+    <!-- Right Side Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+    <aside class="side-drawer" id="side-drawer">
+        <div class="drawer-header">
+            <div class="drawer-title">قائمة الألعاب</div>
+            <button class="drawer-close" onclick="closeDrawer()" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="drawer-list" id="drawer-list"></div>
+    </aside>
+
+    <main class="container">
+        <div id="status-msg"></div>
+        <div id="sections-wrapper"></div>
+    </main>
+
+    <!-- Player ID Modal -->
+    <div class="modal-backdrop" id="id-modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-box">
+            <div class="modal-title">إدخال معرف اللاعب (ID) / البيانات</div>
+            <div class="modal-subtitle" id="modal-item-info"></div>
+            <input type="text" id="player-id-input" class="id-input" placeholder="اكتب ID اللاعب " autocomplete="off">
+            <div class="modal-error" id="modal-error"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-confirm" onclick="confirmOrder()">تأكيد الطلب</button>
+                <button type="button" class="btn-cancel" onclick="closeIdModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-notice">
+            شحن مباشر عبر <span>ID اللاعب</span> • أسعار محدّثة تلقائياً من <span>General Fix Store</span>
+        </div>
+        <div class="footer-bottom">
+            <span>General Fix Store — جميع الحقوق محفوظة</span>
+            <button class="copy-num-btn" onclick="copyPhone(this)">نسخ الرقم: 0937318709</button>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/963937318709" target="_blank" class="whatsapp-float" aria-label="تواصل عبر واتساب">
+        <svg viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.199 1.611 6.02l-1.611 5.98 6.135-1.608c1.745.951 3.711 1.452 5.865 1.452 6.627 0 12-5.373 12-12s-5.373-12-12-12z"/>
+        </svg>
+    </a>
+
+    <script>
+        const WHATSAPP_NUMBER = "963937318709";
+        const DISPLAY_PHONE = "0937318709";
+
+        const gamesConfig = [
+            {
+                id: "ff_me",
+                title: "Free Fire شرق أوسط",
+                tag: "روبوت / شرق أوسط",
+                badge: "FF ME",
+                items: [
+                    { key: "Fr1", amount: "110", unit: "جوهرة Free Fire" },
+                    { key: "Fr2", amount: "210", unit: "جوهرة Free Fire" },
+                    { key: "Fr3", amount: "583", unit: "جوهرة Free Fire" },
+                    { key: "Fr4", amount: "1188", unit: "جوهرة Free Fire" },
+                    { key: "Fr5", amount: "2420", unit: "جوهرة Free Fire" }
+                ]
+            },
+            {
+                id: "ff",
+                title: "Free Fire أوروبا",
+                tag: "شحن فوري",
+                badge: "FF EU",
+                items: [
+                    { key: "Ff1", amount: "110", unit: "جوهرة Free Fire" },
+                    { key: "Ff2", amount: "231", unit: "جوهرة Free Fire" },
+                    { key: "Ff3", amount: "583", unit: "جوهرة Free Fire" },
+                    { key: "Ff4", amount: "1188", unit: "جوهرة Free Fire" },
+                    { key: "Ff5", amount: "2420", unit: "جوهرة Free Fire" },
+                    { key: "Ff6", amount: "ويكلي لايت", unit: "Free Fire" },
+                    { key: "Ff7", amount: "العضوية الأسبوعية", unit: "Free Fire" }
+                ]
+            },
+            {
+                id: "bm",
+                title: "PUBG Mobile",
+                tag: "شحن فوري",
+                badge: "PUBG",
+                items: [
+                    { key: "Bm1", amount: "60", unit: "شدة PUBG" },
+                    { key: "Bm2", amount: "325", unit: "شدة PUBG" },
+                    { key: "Bm3", amount: "660", unit: "شدة PUBG" },
+                    { key: "Bm4", amount: "1800", unit: "شدة PUBG" },
+                    { key: "Bm5", amount: "3850", unit: "شدة PUBG" }
+                ]
+            },
+            {
+                id: "gi",
+                title: "Genshin Impact",
+                tag: "كرستال",
+                badge: "GI",
+                items: [
+                    { key: "Gi1", amount: "60", unit: "كريستال Genshin" },
+                    { key: "Gi2", amount: "330", unit: "كريستال Genshin" },
+                    { key: "Gi3", amount: "1090", unit: "كريستال Genshin" },
+                    { key: "Gi4", amount: "2240", unit: "كريستال Genshin" },
+                    { key: "Gi5", amount: "3880", unit: "كريستال Genshin" },
+                    { key: "Gi6", amount: "8080", unit: "كريستال Genshin" },
+                    { key: "Gi7", amount: "نعمة القمر", unit: "Genshin" }
+                ]
+            },
+            {
+                id: "ml",
+                title: "Mobile Legends",
+                tag: "جواهر وباقات",
+                badge: "MLBB",
+                items: [
+                    { key: "Ml1", amount: "14", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml2", amount: "42", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml3", amount: "70", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml4", amount: "140", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml5", amount: "284", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml6", amount: "355", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml7", amount: "429", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml8", amount: "716", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml9", amount: "1446", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml10", amount: "2010", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml11", amount: "2976", unit: "جوهرة Mobile Legends" },
+                    { key: "Ml12", amount: "بطاقة اشتراك الجواهر الأسبوعية", unit: "Mobile Legends" },
+                    { key: "Ml13", amount: "Twilight Pass", unit: "Mobile Legends" },
+                    { key: "Ml14", amount: "اشتراك النخبة الأسبوعي", unit: "Mobile Legends" },
+                    { key: "Ml15", amount: "الحزمة الملحمية الشهرية", unit: "Mobile Legends" }
+                ]
+            },
+            {
+                id: "pes",
+                title: "eFootball PES",
+                tag: "عملات وبطاقات",
+                badge: "PES",
+                items: [
+                    { key: "Fc1", amount: "100", unit: "كوينز PES" },
+                    { key: "Fc2", amount: "300", unit: "كوينز PES" },
+                    { key: "Fc3", amount: "500", unit: "كوينز PES" },
+                    { key: "Fc4", amount: "1000", unit: "كوينز PES" },
+                    { key: "Fc5", amount: "2000", unit: "كوينز PES" },
+                    { key: "Fc6", amount: "3000", unit: "كوينز PES" },
+                    { key: "Fc7", amount: "5000", unit: "كوينز PES" },
+                    { key: "Fc8", amount: "10000", unit: "كوينز PES" },
+                    { key: "Fc9", amount: "15000", unit: "كوينز PES" },
+                    { key: "Fc10", amount: "عرض 190 كوينز لمرة واحدة", unit: "PES" },
+                    { key: "Fc11", amount: "عرض 800 كوينز لمرة واحدة", unit: "PES" },
+                    { key: "Fc12", amount: "عرض 1000 كوينز لمرة واحدة", unit: "PES" },
+                    { key: "Fc13", amount: "لويس سواريز", unit: "بطاقة لاعب PES" },
+                    { key: "Fc14", amount: "ايكر كاسياس", unit: "بطاقة لاعب PES" }
+                ]
+            },
+            {
+                id: "joker_boost",
+                title: "Jawaker Boosts",
+                tag: "مسرعات",
+                badge: "BOOST",
+                items: [
+                    { key: "Jb1", amount: "مسرع أحمر", unit: "Jawaker" },
+                    { key: "Jb2", amount: "مسرع أزرق", unit: "Jawaker" },
+                    { key: "Jb3", amount: "مسرع أسود", unit: "Jawaker" },
+                    { key: "Jb4", amount: "مسرع ذهبي", unit: "Jawaker" }
+                ]
+            },
+            {
+                id: "joker_tokens",
+                title: "Jawaker Tokens",
+                tag: "شحن توكنز",
+                badge: "TOKEN",
+                items: [
+                    { key: "Jt1", amount: "جواكر سيرفر 1", unit: "توكنز" },
+                    { key: "Jt2", amount: "جواكر سيرفر 2", unit: "توكنز" }
+                ]
+            },
+            {
+                id: "prosperity",
+                title: "Prosperity Packs",
+                tag: "باقات",
+                badge: "PACK",
+                items: [
+                    { key: "Pr1", amount: "حزمة الشراء الأول", unit: "Prosperity" },
+                    { key: "Pr2", amount: "حزمة ترقية للأسلحة النارية", unit: "Prosperity" },
+                    { key: "Pr3", amount: "حزمة الشعار الخرافي", unit: "Prosperity" },
+                    { key: "Pr4", amount: "حزمة الصفقة الأسبوعية 1", unit: "Prosperity" },
+                    { key: "Pr5", amount: "حزمة الصفقة الأسبوعية 2", unit: "Prosperity" }
+                ]
+            }
+        ];
+
+        let selectedItem = null;
+        let parsedPrices = {};
+
+        function openDrawer() {
+            document.getElementById('side-drawer').classList.add('open');
+            document.getElementById('drawer-backdrop').classList.add('open');
+        }
+
+        function closeDrawer() {
+            document.getElementById('side-drawer').classList.remove('open');
+            document.getElementById('drawer-backdrop').classList.remove('open');
+        }
+
+        function switchGame(gameId) {
+            document.querySelectorAll('.game-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.drawer-item').forEach(item => item.classList.remove('active'));
+
+            const targetSection = document.getElementById(`${gameId}-section`);
+            const targetDrawerItem = document.getElementById(`drawer-item-${gameId}`);
+
+            if (targetSection) targetSection.classList.add('active');
+            if (targetDrawerItem) targetDrawerItem.classList.add('active');
+
+            closeDrawer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyPhone(btn) {
+            navigator.clipboard.writeText(DISPLAY_PHONE).then(() => {
+                const original = btn.textContent;
+                btn.textContent = "تم النسخ ✓";
+                setTimeout(() => { btn.textContent = original; }, 1600);
+            });
+        }
+
+        function openIdModal(encodedItem) {
+            selectedItem = JSON.parse(decodeURIComponent(encodedItem));
+            document.getElementById('modal-item-info').textContent =
+                `${selectedItem.amount} ${selectedItem.unit} — السعر: ${selectedItem.price}`;
+            const input = document.getElementById('player-id-input');
+            input.value = '';
+            document.getElementById('modal-error').textContent = '';
+            document.getElementById('id-modal').classList.add('open');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeIdModal() {
+            document.getElementById('id-modal').classList.remove('open');
+            selectedItem = null;
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'id-modal') closeIdModal();
+        }
+
+        function confirmOrder() {
+            if (!selectedItem) return;
+            const playerId = document.getElementById('player-id-input').value.trim();
+            const errorEl = document.getElementById('modal-error');
+
+            if (!playerId) {
+                errorEl.textContent = 'يرجى إدخال معرف اللاعب (ID) أو البيانات المطلوبة أولاً.';
+                return;
+            }
+
+            const message = `مرحبا ! اريد شراء ${selectedItem.amount} ${selectedItem.unit} بسعر ${selectedItem.price} على المعرف/الحساب: ${playerId}`;
+            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+            closeIdModal();
+        }
+
+        document.getElementById('player-id-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') confirmOrder();
+        });
+
+        function createRow(item) {
+            const livePrice = parsedPrices[item.key];
+            const displayPrice = (livePrice !== undefined && livePrice !== "")
+                ? `${livePrice} ل.س`
+                : "غير متوفر";
+
+            const payload = encodeURIComponent(JSON.stringify({
+                amount: item.amount,
+                unit: item.unit,
+                price: displayPrice
+            }));
+
+            return `
+                <div class="price-row">
+                    <span class="row-label">${item.amount} ${item.unit}</span>
+                    <div class="row-actions">
+                        <span class="price-badge">${displayPrice}</span>
+                        <button type="button" class="order-btn" onclick="openIdModal('${payload}')">شراء</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStore() {
+            const drawerList = document.getElementById('drawer-list');
+            const sectionsWrapper = document.getElementById('sections-wrapper');
+
+            drawerList.innerHTML = gamesConfig.map((game, index) => `
+                <button class="drawer-item ${index === 0 ? 'active' : ''}" id="drawer-item-${game.id}" onclick="switchGame('${game.id}')">
+                    <span>${game.title}</span>
+                    <span class="badge">${game.badge}</span>
+                </button>
+            `).join('');
+
+            sectionsWrapper.innerHTML = gamesConfig.map((game, index) => `
+                <section id="${game.id}-section" class="game-section ${index === 0 ? 'active' : ''}">
+                    <div class="section-header">
+                        <h2 class="section-title">${game.title}</h2>
+                        <span class="section-tag">${game.tag}</span>
+                    </div>
+                    <div class="prices-list">
+                        ${game.items.map(item => createRow(item)).join('')}
+                    </div>
+                </section>
+            `).join('');
+        }
+
+        async function loadPrices() {
+            const statusMsg = document.getElementById('status-msg');
+            try {
+                const response = await fetch('info.txt?t=' + new Date().getTime());
+                if (!response.ok) throw new Error('لم يتم العثور على ملف info.txt');
+
+                const text = await response.text();
+                const lines = text.split(/\r?\n/);
+
+                lines.forEach(line => {
+                    const trimmed = line.trim();
+                    if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+                        const [key, ...valueParts] = trimmed.split('=');
+                        parsedPrices[key.trim()] = valueParts.join('=').trim();
+                    }
+                });
+            } catch (error) {
+                statusMsg.style.display = 'block';
+                statusMsg.textContent = 'تعذر قراءة ملف info.txt — تأكد من وجوده بجانب index.html على GitHub.';
+            }
+
+            renderStore();
+        }
+
+        loadPrices();
+    </script>
+</body>
+</html>
